@@ -21,6 +21,15 @@ What she gets: everything in one place, found in seconds by theme, age or season
 
 One educator owns her collection. She can share single entries or a whole collection (for example "Herbst") with colleagues of her group (base groups, decision of 13 Dec: a person sees only names in her own group). A shared entry is read-only for the others; they can copy it into their own collection. A whole team with one common collection is a later step, not built ahead.
 
+## Krippe and Kindergarten (the owner, 13 Dec: "Und Krippe und normale Kindergarten bedacht?")
+
+Both age groups are first-class:
+
+- **Age bands**: every entry keeps `age_from` and `age_to` in years; the app shows them as the bands **Krippe** (0–3) and **Kindergarten** (3–6). An entry for 2 to 4 belongs to both. The Sammlung, the week and the search have a band filter.
+- **The person's group**: a person setting `kita.group` (Krippe, Kindergarten, beides) opens every list on her band and is the default age of a new entry, of the week and of the AI.
+- **Krippe content**: very short circle times (5–10 min) are normal; finger games have a form: Fingerspiel, Kniereiter, Sing- und Bewegungsspiel; offers have the education area "Sinne" for sensory offers; the fixed ritual themes include Begrüßung, Abschied, Geburtstag, Wickeln, Schlafen and Eingewöhnung.
+- **Week and AI**: the week has the group's band; the AI always gets the age band and is told what fits (Krippe: short, repetitive, sensory, no small parts that can be swallowed).
+
 ## Neighbours
 
 - **calendar**: the week plan can send its days as entries (one door, later slice). Optional.
@@ -44,7 +53,7 @@ Phone: bottom pill with Sammlung, Woche, Ideen and the add button (Angebot, Lied
 - `entries` (id, owner, kind `offer|song|fingergame`, title, theme, season, ai_draft (date or null), age_from, age_to, duration_min, group_size, place, goal, notes, favourite, created, changed). One table for the shared fields, so search and the collection are one query.
 - `offer_parts` (entry, kind `material|step`, position, text, done).
 - `song_lines` (entry, position, text, chords as a small own notation `[C]Text [G]weiter`, verse/chorus mark); `songs` (entry, key, capo, audio file id).
-- `finger_lines` (entry, position, text, movement, photo file id).
+- `finger_lines` (entry, position, text, movement, photo file id); `entries.form` for finger games: finger, knee (Kniereiter), movement song.
 - `entry_files` (entry, file id, position): photos of an offer.
 - `tags` (entry, word) for free words besides theme and season.
 - `weeks` (id, owner, start date, theme, template flag, title); `week_items` (week, day 1..5, slot `circle|offer`, position, entry, free text).
