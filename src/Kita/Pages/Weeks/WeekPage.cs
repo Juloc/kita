@@ -17,19 +17,19 @@ public sealed class WeekPage(ReadWeek read) : Page
         _w = result.Value;
     }
 
-    // the dates of the week between the two arrows, and the way back to this week when another one is shown
+    // plain links and the days as text, until the base's PeriodStepper knows the kind Week
     private sealed class Head(WeekAnswer w) : IComponent
     {
         public void Write(ref Html h)
         {
-            h.Open(Tag.Div); h.Class("cluster"u8);
-            new LinkButton(WeekWords.WeekHref(w.Monday.AddDays(-7)), "week.previous", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
-            h.Open(Tag.B);
             var (from, to) = (w.Monday, w.Monday.AddDays(WeekRules.Days - 1));
+            h.Open(Tag.P);
             h.T("week.range", ("d1", WeekWords.Number(from.Day)), ("m1", h.Plain("day.mon." + from.Month)), ("d2", WeekWords.Number(to.Day)), ("m2", h.Plain("day.mon." + to.Month)), ("y", WeekWords.Number(to.Year)));
-            h.Close(Tag.B);
-            new LinkButton(WeekWords.WeekHref(w.Monday.AddDays(7)), "week.next", ButtonKind.Quiet) { IconName = Ic.Right, IconOnly = true }.Write(ref h);
-            if (w.Monday != WeekRules.MondayOf(w.Today)) new LinkButton("/week", "week.current", ButtonKind.Quiet) { IconName = Ic.Calendar }.Write(ref h);
+            h.Close(Tag.P);
+            h.Open(Tag.Div); h.Class("cluster"u8);
+            new LinkButton(WeekWords.WeekHref(w.Monday.AddDays(-7)), "week.previous", ButtonKind.Quiet) { IconName = Ic.Left }.Write(ref h);
+            new LinkButton("/week", "week.current", ButtonKind.Quiet) { IconName = Ic.Calendar }.Write(ref h);
+            new LinkButton(WeekWords.WeekHref(w.Monday.AddDays(7)), "week.next", ButtonKind.Quiet) { IconName = Ic.Right }.Write(ref h);
             h.Close(Tag.Div);
         }
     }

@@ -18,7 +18,7 @@ This repository starts on 22 December 2026 from the state of the app at that day
 
 ## Base parts waited for
 
-- A board of a week (five columns) with lines to move; a stepper through weeks (`PeriodStepper` knows month, quarter, year).
+- `DayBoard` (the week as five columns with lines to move) and the kind Week of `PeriodStepper`; until then `/week` has plain links and the days as lists.
 - Sound as a file kind (base decision 921): switch on `Sound | Video`, because many phones write a recording as a general MP4.
 - A print sheet; keeping the screen on; the offline part (base decision 908).
 - A song sheet (chords above the words, with and without chords); until then a song shows its words and lists its chords.
