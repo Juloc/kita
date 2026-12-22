@@ -1,4 +1,3 @@
-class	src/Kita/Pages/Entries/EntryPage.cs	actions-row
 class	src/Kita/Pages/Entries/EntryPage.cs	chip
 class	src/Kita/Pages/Entries/EntryPage.cs	facts
 class	src/Kita/Pages/Entries/EntryPage.cs	pre
