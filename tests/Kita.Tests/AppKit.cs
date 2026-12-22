@@ -110,6 +110,14 @@ internal sealed class AppKit : IAsyncDisposable
         return (long)(await cmd.ExecuteScalarAsync())!;
     }
 
+    /// <summary>One statement against the test database.</summary>
+    public async Task ExecAsync(string sql, params object[] args)
+    {
+        await using var cmd = _data.CreateCommand(sql);
+        foreach (var a in args) cmd.Parameters.Add(new NpgsqlParameter { Value = a });
+        await cmd.ExecuteNonQueryAsync();
+    }
+
     public HttpRequestMessage Get(string url, string token)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, url);

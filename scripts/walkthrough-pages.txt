@@ -3,12 +3,23 @@
 # "@start /path" names the page a signed-in person lands on when it is not "/" (an app whose home is elsewhere). "@behaviours" runs the behaviours of the start app's own pages (a list of rows with choosing, the head over a long list, a deferred part);
 # they are for the start app's pages, so an app with its own pages leaves it out (the base repository always runs them).
 /entries/new
+/entries/new?kind=song
+/entries/new?kind=fingergame
+/entries/new?kind=book
 /entries/{{select id from kt_entries order by id limit 1}}
 /entries/{{select id from kt_entries order by id limit 1}}/edit
 /entries/{{select id from kt_entries order by id limit 1}}/delete
-/?kind=offer&band=krippe
+/entries/{{select id from kt_entries where kind = 'song' order by id limit 1}}
+/entries/{{select id from kt_entries where kind = 'song' order by id limit 1}}?up=2
+/entries/{{select id from kt_entries where kind = 'song' order by id limit 1}}/edit
+/entries/{{select id from kt_entries where kind = 'fingergame' order by id limit 1}}
+/entries/{{select id from kt_entries where kind = 'book' order by id limit 1}}
+/?view=cards
+/?view=table
+/?view=table&sort=title&dir=asc
+/?kind=song&kind=fingergame&band=krippe
 /?q=Kastanien
-/?theme={{select id from kt_themes order by position limit 1}}
+/?theme={{select id from kt_themes where key = 'autumn' limit 1}}
 /base/catalog
 # the catalogue's demo desk: a whole desktop shell (SHELL-03), the launcher on a phone
 /base/catalog/desk
