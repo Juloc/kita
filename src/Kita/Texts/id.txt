@@ -9,3 +9,6 @@ theme.birthday = Ulang tahun
 theme.changing = Ganti popok
 theme.sleeping = Tidur
 theme.settling = Masa adaptasi
+ideas.draft = Draf AI
+ideas.kind.song = Lirik lagu
+theme.name = Nama

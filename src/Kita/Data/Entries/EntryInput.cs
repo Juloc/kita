@@ -6,12 +6,13 @@ namespace Kita.Entries;
 
 /// <summary>
 /// What a form of any kind posts, as text; the services check and parse it once (<see cref="EntryChecks.Clean"/>). Only the fields of the kind are kept.
+/// <paramref name="AiDraft"/>: the form was filled from a draft of the AI; the new entry is marked so.
 /// Lists are text with one item per line: material, steps ("Title: text") and finger game lines ("Text | movement"). A song is ChordPro text; <paramref name="Import"/> (the text of a ChordPro file) replaces it.
 /// </summary>
 public sealed record EntryInput(string Kind, string Title, string? Theme = null, string? AgeFrom = null, string? AgeTo = null, IReadOnlyList<string>? Areas = null, string Notes = "",
     string? Duration = null, string GroupSize = "", string Place = "", string Goal = "", string Material = "", string Steps = "",
     string Tonality = "", string? Capo = null, string Chordpro = "", string Import = "",
-    string Form = "", string Lines = "", string Author = "");
+    string Form = "", string Lines = "", string Author = "", bool AiDraft = false);
 
 public sealed record CleanEntry(string Kind, string Title, Guid? Theme, int? AgeFrom, int? AgeTo, string[] Areas, string Notes, int? Duration, string GroupSize, string Place, string Goal,
     IReadOnlyList<(string Title, string Text)> Material, IReadOnlyList<(string Title, string Text)> Steps, SongPart? Song, string Form, IReadOnlyList<FingerLine> Lines, string Author, string Words);

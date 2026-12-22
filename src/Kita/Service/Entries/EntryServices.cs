@@ -16,7 +16,7 @@ public sealed class ShowEntry : Service<Guid, EntryDetail>
 
 /// <summary>Writes one entry of any kind from a form (one transaction). The input checks itself first; the themes are made on first use.</summary>
 [NoTool("the form of the page; add_entry is the tool")]
-public sealed class CreateEntry : Service<EntryInput, Guid>
+public sealed class CreateEntry(TimeProvider clock) : Service<EntryInput, Guid>
 {
     public override ServiceInfo Info => new(Op.Write, "kita.write");
 
@@ -28,7 +28,7 @@ public sealed class CreateEntry : Service<EntryInput, Guid>
         await ThemeSeed.EnsureAsync(c.Tx, c.UserId, c.Ct);
         if (!await EntryStore.ThemeIsOwnAsync(c.Tx, o.Theme, c.UserId, c.Ct)) return Error.Invalid("invalid", "The theme is not valid.");
         var id = Ids.New();
-        await EntryStore.InsertAsync(c.Tx, id, c.UserId, o, null, c.Ct);
+        await EntryStore.InsertAsync(c.Tx, id, c.UserId, o, c.In.AiDraft ? DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime) : null, c.Ct);
         return id;
     }
 }

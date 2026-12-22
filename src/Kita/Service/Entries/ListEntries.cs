@@ -73,8 +73,7 @@ public sealed class ReadCollection : Service<None, Collection>
     protected override async ValueTask<Result<Collection>> Run(Call<None> c)
     {
         var batch = c.Sql.Batch();
-        var themes = batch.Add($"select {ThemeSeed.Columns}, (select count(*)::int from kt_entries e where e.user_id = t.user_id and e.theme_id = t.id and e.deleted_at is null) from kt_themes t where user_id = $1 order by position, name",
-            r => ThemeSeed.Row(r) with { Count = r.GetInt32(7) }, c.UserId);
+        var themes = batch.Add(Themes.Counted, Themes.CountedRow, c.UserId);
         var recent = batch.Add($"select {EntryStore.Columns} from kt_entries e left join kt_themes t on t.id = e.theme_id and t.user_id = e.user_id where e.user_id = $1 and e.deleted_at is null order by e.changed_at desc, e.id desc limit $2", EntryStore.Row, c.UserId, Recent);
         await batch.RunAsync(c.Ct);
         return new Collection(themes.Items.Count > 0 ? themes.Items : ThemeSeed.BuiltIn(c.UserId), recent.Items);
