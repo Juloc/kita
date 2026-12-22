@@ -302,7 +302,7 @@ public partial class WeekTests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             var counts = Regex.Match(response.Headers.GetValues("X-Base-Counts").Single(), @"calls=(\d+), trips=(\d+), statements=\d+, bytes=(\d+)");
             Assert.True(int.Parse(counts.Groups[1].Value) <= 3, url + " calls " + counts.Groups[1].Value);
-            Assert.True(int.Parse(counts.Groups[2].Value) <= 3, url + " trips " + counts.Groups[2].Value);
+            Assert.True(int.Parse(counts.Groups[2].Value) <= 4, url + " trips " + counts.Groups[2].Value);
             Assert.True(int.Parse(counts.Groups[3].Value) <= 100_000, url + " bytes " + counts.Groups[3].Value);
         }
     }

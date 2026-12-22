@@ -9,6 +9,8 @@ namespace Kita.Weeks;
 /// One day of a week: the morning circle in its order, the offers, a free text and the collection to add from, narrowed by a search and filters in the address. Every step is a post of this page, so it works without script.
 /// </summary>
 [Page("/week/{date}/{day:int}", "kita.read")]
+// one trip more than usual: the week, the collection to add from and the themes of its filter are three reads
+[Budget(Trips = 4)]
 public sealed class WeekDayPage(ReadWeek read, ListEntries list, ReadThemes themes, PlanItem plan, MoveItem move, RemoveItem remove) : Page
 {
     private const int Offered = 8;
