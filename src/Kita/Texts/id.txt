@@ -1,0 +1,11 @@
+# Indonesian, used only when an app lists "id" in BaseAppOptions.Languages (the start app does not; the tests do, decision 563). Only the few texts of the start app that have a sure translation (decision 563). Every other text reads as English; the base's own pages too.
+theme.spring = Musim semi
+theme.summer = Musim panas
+theme.autumn = Musim gugur
+theme.winter = Musim dingin
+theme.greeting = Salam pembuka
+theme.farewell = Salam perpisahan
+theme.birthday = Ulang tahun
+theme.changing = Ganti popok
+theme.sleeping = Tidur
+theme.settling = Masa adaptasi

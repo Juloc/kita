@@ -1,0 +1,19 @@
+class	src/Kita/Pages/Entries/EntryPage.cs	actions-row
+class	src/Kita/Pages/Entries/EntryPage.cs	chip
+class	src/Kita/Pages/Entries/EntryPage.cs	facts
+class	src/Kita/Pages/Entries/EntryPage.cs	pre
+class	src/Kita/Pages/Entries/EntryPage.cs	pre
+class	src/Kita/Pages/Entries/EntryWords.cs	(expression)
+class	src/Kita/Pages/Entries/EntryWords.cs	card
+class	src/Kita/Pages/Entries/EntryWords.cs	chip
+class	src/Kita/Pages/Entries/EntryWords.cs	entry-card
+class	src/Kita/Pages/Entries/EntryWords.cs	entry-title
+class	src/Kita/Pages/Entries/EntryWords.cs	muted
+class	src/Kita/Pages/Entries/EntryWords.cs	muted
+class	src/Kita/Pages/Entries/EntryWords.cs	muted
+class	src/Kita/Pages/Entries/SammlungPage.cs	entry-grid
+class	src/Kita/Pages/Entries/SammlungPage.cs	filter-rows
+css	src/Kita/Pages/Entries/SammlungPage.css	.entry-card
+css	src/Kita/Pages/Entries/SammlungPage.css	.entry-card .entry-title
+css	src/Kita/Pages/Entries/SammlungPage.css	.entry-grid
+css	src/Kita/Pages/Entries/SammlungPage.css	.filter-rows
