@@ -7,13 +7,18 @@ This repository starts on 22 December 2026 from the state of the app at that day
 - Step 1: frame, themes, offers, the ChordPro format.
 - Step 2 (branch `collection`): songs, finger games and picture books beside the offers (one input and one pattern of services for all kinds), themes-first collection with filters, cards and table, pages per kind, the tools for an AI (without notes, drafts, undo; delete for good keeps a copy for the person).
 
+- Step 3, first part (branch `week`): weeks and templates (`kt_weeks`, `kt_week_items`), services with Undo, `/week` with the five days as lists, `/week/{date}/{day}`, "In die Woche", the week tools; entry pages with facts beside the text.
+
 ## Next
 
-- Step 3 of [PLAN.md](PLAN.md): week and Vorführen.
+- The board of the whole week, when base has its part.
+- Rest of step 3 of [PLAN.md](PLAN.md): Vorführen, the offline week.
+- A template cannot be deleted yet.
 - The start of the collection says "changed last", not "used last": a page view writes nothing.
 
 ## Base parts waited for
 
+- A board of a week (five columns) with lines to move; a stepper through weeks (`PeriodStepper` knows month, quarter, year).
 - Sound as a file kind (base decision 921): switch on `Sound | Video`, because many phones write a recording as a general MP4.
 - A print sheet; keeping the screen on; the offline part (base decision 908).
 - A song sheet (chords above the words, with and without chords); until then a song shows its words and lists its chords.
