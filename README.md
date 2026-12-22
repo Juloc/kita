@@ -5,12 +5,14 @@ Kita is the own collection of an educator, on your own server: songs, finger gam
 ## What it does
 
 - **Offers with everything in one place.** Goal, age, duration, group size, material to tick off and the steps.
-- **Themes and seasons.** Every entry belongs to a theme; filter by theme and by nursery or kindergarten, or search title and goal.
+- **Songs, finger games and picture books.** Type a song with its chords (or paste a ChordPro file) and read it in another key; write a finger game line by line with its movement; note the books you like.
+- **Themes and seasons.** Start at a theme, or filter by several themes, kinds and ages, as cards or as a table. The search also finds the words of songs and finger games.
+- **With an AI assistant, if you want.** It can find, add and change entries; it never gets your notes, and what it writes is marked as a draft.
 - **Favourites and a bin.** Mark what you use often; a deleted entry can be brought back.
 - **No data of children.** The app has no field for names or observations.
 - **Use it like an app.** Install it on the home screen of your phone; it follows your light or dark setting and speaks German and English.
 
-Songs, finger games, the week plan and the full-screen view for the morning circle come in later versions.
+The week plan, the full-screen view for the morning circle, chords above the words of a song, recordings, pictures and printing come in later versions.
 
 ## Install
 

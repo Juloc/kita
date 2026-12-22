@@ -1,6 +1,6 @@
 -- Rows for the walkthrough (tools/walkthrough.sh): run once in its throwaway database, after the test account exists.
 -- Made-up data only (SEC-06). Every list and table is walked with rows in it, one title long enough to wrap on a phone, and notes on some.
--- The collection of the first person: ten made-up themes and fourteen made-up offers (invented titles), some long enough to wrap on a phone, a favourite, one with material and steps.
+-- The collection of the first person: ten made-up themes and fourteen made-up offers and six songs, finger games and books (all invented), some long enough to wrap on a phone, a favourite, one with material and steps.
 insert into kt_themes (id, user_id, name, season, months, colour, is_ritual, position, key)
 select ('00000000-0000-7000-8000-0000000001' || lpad(t.pos::text, 2, '0'))::uuid, u.id, t.name, t.season, t.months, t.colour, t.ritual, t.pos, t.key
 from (select id from users order by created_at limit 1) u, (values
@@ -19,6 +19,28 @@ insert into kt_offer_parts (entry_id, kind, position, title, text)
 select '00000000-0000-7000-8000-000000000001'::uuid, p.kind, p.pos, p.title, p.text
 from (values ('material', 0, 'Kastanien (ca. 60)', ''), ('material', 1, 'Fünf Schalen', ''), ('material', 2, 'Ein Tuch', ''),
   ('step', 0, 'Ankommen', 'Die Kinder sitzen im Kreis, unter dem Tuch liegt etwas.'), ('step', 1, 'Sortieren', 'Gemeinsam in Schalen sortieren.')) as p(kind, pos, title, text);
+
+-- Two songs, two finger games and two picture books, every word invented for this file.
+insert into kt_entries (id, user_id, kind, title, theme_id, age_from, age_to, favourite, areas, words, created_at, changed_at)
+select ('00000000-0000-7000-8000-0000000000' || t.n)::uuid, u.id, t.kind, t.title, ('00000000-0000-7000-8000-0000000001' || t.theme)::uuid, t.age_from, t.age_to, t.fav, array['musik', 'sprache'], t.words,
+       now() - make_interval(hours => t.hours), now() - make_interval(hours => t.hours)
+from (select id from users order by created_at limit 1) u, (values
+  ('15', 'song', 'Berta die Schnecke', '03', 2, 6, true, 'Berta die Schnecke kriecht langsam durch das Beet', 1),
+  ('16', 'song', 'Guten Morgen, kleiner Knopf, ein Lied mit einem langen Titel zum Umbrechen', '05', 1, 4, false, 'Guten Morgen kleiner Knopf', 4),
+  ('17', 'fingergame', 'Fünf Frösche am Teich', '01', 2, 5, false, 'Der erste hüpft ins Gras', 2),
+  ('18', 'fingergame', 'Kutsche nach Pusteblume', '02', 1, 3, false, 'Die Kutsche rollt hinaus', 6),
+  ('19', 'book', 'Der Mondkäfer sucht sein Licht', '09', 3, 6, false, 'Pia Beispiel', 3),
+  ('20', 'book', 'Wo wohnt der Regen?', '03', 2, 5, false, 'Timo Muster', 8)
+) as t(n, kind, title, theme, age_from, age_to, fav, words, hours);
+insert into kt_songs (entry_id, song_key, capo, chordpro) values
+  ('00000000-0000-7000-8000-000000000015', 'C', 2, E'{start_of_verse}\n[C]Die Schnecke [G]Berta kriecht\n[Am]langsam durch das [F]Beet,\n[C]sie trägt ihr Häuschen [G]mit sich fort,\n[F]solang die Sonne [C]steht.\n{end_of_verse}\n{start_of_chorus}\n[F]Kriech, [C]kriech, [G]kleine [C]Berta.\n{end_of_chorus}\n'),
+  ('00000000-0000-7000-8000-000000000016', 'G', null, E'[G]Guten Morgen, [D]kleiner Knopf,\n[G]wackel einmal [D]mit dem [G]Kopf.\n');
+insert into kt_fingergames (entry_id, form) values ('00000000-0000-7000-8000-000000000017', 'finger'), ('00000000-0000-7000-8000-000000000018', 'knee');
+insert into kt_finger_lines (entry_id, position, text, movement) values
+  ('00000000-0000-7000-8000-000000000017', 0, 'Der erste Frosch hüpft in das Gras,', 'Daumen hochstrecken'),
+  ('00000000-0000-7000-8000-000000000017', 1, 'der zweite ruft: Was ist denn das?', 'Zeigefinger dazu'),
+  ('00000000-0000-7000-8000-000000000018', 0, 'Die Kutsche rollt zum Tor hinaus,', 'auf den Knien wippen');
+insert into kt_books (entry_id, author) values ('00000000-0000-7000-8000-000000000019', 'Pia Beispiel'), ('00000000-0000-7000-8000-000000000020', 'Timo Muster');
 
 -- Three more people for the people pages: one active, one blocked, one invited who has no link any more (a link is a secret nobody can write into a file). Made-up names, no password and no key that anybody could use.
 insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, state) values
