@@ -44,6 +44,8 @@ internal static class Themes
         return rows.Count > 0 ? rows : ThemeSeed.BuiltIn(person);
     }
 
+    public static Error BuiltInError() => Error.Conflict("theme.builtin", "A built-in theme keeps its name and cannot be deleted.");
+
     public static (string Name, string? Season, int[] Months, int Colour) Clean(Validator v, string? name, string? season, IReadOnlyList<int>? months, int colour)
     {
         var n = v.Text("name", name, MaxName);
@@ -87,15 +89,15 @@ public sealed class AddTheme : Service<NewTheme, Guid>
         var id = Ids.New();
         var made = await c.Tx.ExecAsync("""
             insert into kt_themes (id, user_id, name, season, months, colour, is_ritual, position, undo)
-            select $1, $2, $3, $4, $5, $6, $7, coalesce(max(position), 0) + 1, '{"added": true}'::jsonb from kt_themes where user_id = $2 having count(*) < $8
-            """, c.Ct, id, c.UserId, name, season, months, colour, c.In.Ritual, Themes.MaxThemes);
+            select $1, $2, $3, $4, $5, $6, $7, coalesce(max(position), 0) + 1, case when $9 then '{"added": true}'::jsonb end from kt_themes where user_id = $2 having count(*) < $8
+            """, c.Ct, id, c.UserId, name, season, months, colour, c.In.Ritual, Themes.MaxThemes, c.Recording);
         if (made != 1) return Error.Conflict("theme.too_many", "There are too many themes.");
         if (c.Recording) c.Changed("create", "theme", id.ToString("D"), null, Themes.Shown(name, season, months, colour, c.In.Ritual));
         return id;
     }
 }
 
-/// <summary>Only the given fields change.</summary>
+/// <summary>Only the given fields change. A built-in theme keeps its name.</summary>
 public sealed record ThemeUpdate(Guid Id, string? Name = null, string? Season = null, IReadOnlyList<int>? Months = null, int? Colour = null, bool? Ritual = null);
 
 internal sealed record ThemeState(string Name, string? Season, int[] Months, int Colour, bool Ritual, string? Builtin);
@@ -115,12 +117,13 @@ public sealed class UpdateTheme : Service<ThemeUpdate, None>
         var (name, season, months, colour) = Themes.Clean(v, c.In.Name ?? was.Name, c.In.Season ?? was.Season, c.In.Months ?? was.Months, c.In.Colour ?? was.Colour);
         if (v.Error is { } wrong) return wrong;
         var ritual = c.In.Ritual ?? was.IsRitual;
-        // a built-in theme that gets another name is the person's own from then on: it shows the name in every language
-        var builtin = name == was.Name ? was.Key : null;
+        // the name of a built-in theme follows the language, so it cannot be given another one
+        if (was.Key is not null && name != was.Name) return Themes.BuiltInError();
         if (name == was.Name && season == was.Season && months.SequenceEqual(was.Months!) && colour == was.Colour && ritual == was.IsRitual) return AiMarks.Unchanged();
-        var state = JsonSerializer.Serialize(new ThemeState(was.Name, was.Season, was.Months!, was.Colour, was.IsRitual, was.Key));
+        // the state of an AI's change only: a change of the person takes the AI's undo away, so it never flips the person's own work
+        var state = c.Recording ? JsonSerializer.Serialize(new ThemeState(was.Name, was.Season, was.Months!, was.Colour, was.IsRitual, was.Key)) : null;
         await c.Tx.ExecAsync("update kt_themes set name = $3, season = $4, months = $5, colour = $6, is_ritual = $7, key = $8, undo = $9::jsonb where id = $1 and user_id = $2",
-            c.Ct, c.In.Id, c.UserId, name, season, months, colour, ritual, builtin, state);
+            c.Ct, c.In.Id, c.UserId, name, season, months, colour, ritual, was.Key, state);
         if (c.Recording) c.Changed("update", "theme", c.In.Id.ToString("D"), Themes.Shown(was.Name, was.Season, was.Months!, was.Colour, was.IsRitual), Themes.Shown(name, season, months, colour, ritual));
         return new None();
     }
@@ -141,6 +144,80 @@ public sealed class UndoThemeChange : Service<Guid, None>
         var s = JsonSerializer.Deserialize<ThemeState>(rows[0])!;
         await c.Tx.ExecAsync("update kt_themes set name = $3, season = $4, months = $5, colour = $6, is_ritual = $7, key = $8, undo = null where id = $1 and user_id = $2",
             c.Ct, c.In, c.UserId, s.Name, s.Season, s.Months, s.Colour, s.Ritual, s.Builtin);
+        return new None();
+    }
+}
+
+/// <summary>What <see cref="DeleteTheme"/> would remove, and how many entries stay without a theme.</summary>
+public sealed record ThemeDeletePreview(string Name, int Entries);
+
+[NoTool("the preview of delete_theme")]
+public sealed class PreviewDeleteTheme : Service<Guid, ThemeDeletePreview>
+{
+    public override ServiceInfo Info => new(Op.Read, "kita.write");
+
+    protected override async ValueTask<Result<ThemeDeletePreview>> Run(Call<Guid> c)
+    {
+        var theme = (await Themes.ReadAsync(c.Sql, c.UserId, c.Ct)).FirstOrDefault(t => t.Id == c.In);
+        if (theme is null) return Error.NotFound();
+        if (theme.Key is not null) return Themes.BuiltInError();
+        var used = await c.Sql.QueryAsync("select count(*)::int from kt_entries where theme_id = $1 and user_id = $2 and deleted_at is null", static r => r.GetInt32(0), c.Ct, c.In, c.UserId);
+        return new ThemeDeletePreview(theme.Name, used[0]);
+    }
+}
+
+// what the archive keeps of a theme and of what used it; the lists are bounded so the row stays under the archive's limit
+internal sealed record ArchivedTheme(string Name, string? Season, int[] Months, int Colour, bool Ritual, Guid[] Entries, Guid[] Weeks);
+
+/// <summary>
+/// Deletes a theme of the person's own; a built-in one stays. Its entries and weeks stay without a theme. Through the tool door the theme goes into the base's archive first, so the person can restore it and the entries take it back (TOOL-06).
+/// </summary>
+[Tool]
+public sealed class DeleteTheme : Service<Guid, None>
+{
+    private const int MaxLinked = 3000;
+
+    public override ServiceInfo Info => new(Op.Write, "kita.write") { Danger = Danger.Dangerous, Restore = typeof(RestoreDeletedTheme), Preview = typeof(PreviewDeleteTheme) };
+
+    protected override async ValueTask<Result<None>> Run(Call<Guid> c)
+    {
+        await ThemeSeed.EnsureAsync(c.Tx, c.UserId, c.Ct);
+        var rows = await c.Tx.QueryAsync($"select {ThemeSeed.Columns} from kt_themes where id = $1 and user_id = $2 for update", ThemeSeed.Row, c.Ct, c.In, c.UserId);
+        if (rows.Count != 1) return Error.NotFound();
+        var was = rows[0];
+        if (was.Key is not null) return Themes.BuiltInError();
+        if (c.Recording)
+        {
+            var entries = await c.Tx.QueryAsync("select id from kt_entries where theme_id = $1 and user_id = $2 order by id limit $3", static r => r.GetGuid(0), c.Ct, c.In, c.UserId, MaxLinked);
+            var weeks = await c.Tx.QueryAsync("select id from kt_weeks where theme_id = $1 and user_id = $2 order by id limit $3", static r => r.GetGuid(0), c.Ct, c.In, c.UserId, MaxLinked);
+            c.Archive("theme", c.In.ToString("D"), JsonSerializer.SerializeToNode(new ArchivedTheme(was.Name, was.Season, was.Months!, was.Colour, was.IsRitual, [.. entries], [.. weeks]))!);
+        }
+        // the foreign keys of entries and weeks set their theme to nothing
+        return await c.Tx.ExecAsync("delete from kt_themes where id = $1 and user_id = $2", c.Ct, c.In, c.UserId) == 1 ? new None() : Error.NotFound();
+    }
+}
+
+/// <summary>Puts a theme that an AI deleted back, and gives it back to the entries and weeks that have no other one since.</summary>
+[NoTool("an AI never restores for itself")]
+public sealed class RestoreDeletedTheme : Service<AiArchived, None>
+{
+    public override ServiceInfo Info => new(Op.Write, "kita.write");
+
+    protected override async ValueTask<Result<None>> Run(Call<AiArchived> c)
+    {
+        if (!Guid.TryParse(c.In.Id, out var id) || JsonSerializer.Deserialize<ArchivedTheme>(c.In.Json) is not { } a) return Error.NotFound();
+        var v = new Validator();
+        var (name, season, months, colour) = Themes.Clean(v, a.Name, a.Season, a.Months, a.Colour);
+        if (v.Error is { } wrong) return wrong;
+        await ThemeSeed.EnsureAsync(c.Tx, c.UserId, c.Ct);
+        if ((await c.Tx.QueryAsync("select 1 from kt_themes where id = $1", static r => r.GetInt32(0), c.Ct, id)).Count > 0) return AiMarks.Unchanged();
+        var made = await c.Tx.ExecAsync("""
+            insert into kt_themes (id, user_id, name, season, months, colour, is_ritual, position)
+            select $1, $2, $3, $4, $5, $6, $7, coalesce(max(position), 0) + 1 from kt_themes where user_id = $2 having count(*) < $8
+            """, c.Ct, id, c.UserId, name, season, months, colour, a.Ritual, Themes.MaxThemes);
+        if (made != 1) return Error.Conflict("theme.too_many", "There are too many themes.");
+        await c.Tx.ExecAsync("update kt_entries set theme_id = $1 where user_id = $2 and theme_id is null and id = any($3)", c.Ct, id, c.UserId, a.Entries);
+        await c.Tx.ExecAsync("update kt_weeks set theme_id = $1 where user_id = $2 and theme_id is null and id = any($3)", c.Ct, id, c.UserId, a.Weeks);
         return new None();
     }
 }

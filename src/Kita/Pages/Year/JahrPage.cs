@@ -18,9 +18,11 @@ public sealed class JahrPage(ReadThemesCounted read, TimeProvider clock, Zones z
 
     private List<ThemeRow> _themes = [];
     private int _month;
+    private bool _canWrite;
 
     public override async ValueTask Load(PageContext c)
     {
+        _canWrite = c.Allows("kita.write");
         _month = WeekRules.Today(clock.GetUtcNow(), zones.For(c.Caller)).Month;
         var result = await c.Run(read, default);
         if (!result.Ok) { c.Fail(result.Error!); return; }
@@ -37,6 +39,10 @@ public sealed class JahrPage(ReadThemesCounted read, TimeProvider clock, Zones z
         if (whole.Count > 0) page.Add(new Card("year.whole", Rows(whole)));
         var open = _themes.Where(t => !t.IsRitual && !HasMonths(t)).ToList();
         if (open.Count > 0) page.Add(new Card("year.no_month", Rows(open)));
+        if (_canWrite)
+            page.Add(new ActionBar(null, null, new LinkButton("/jahr/themen", "year.manage", ButtonKind.Outline) { IconName = Ic.Sliders },
+                new LinkButton("/jahr/themen/new", "theme.new", ButtonKind.Primary) { IconName = Ic.Plus }) { Pill = true });
+    }
     }
 
     private static bool HasMonths(ThemeRow t) => t.Months is { Length: > 0 };
