@@ -1,4 +1,5 @@
 using Base.Core;
+using Base.Service;
 using Base.Ui;
 using Kita.Entries;
 
@@ -140,7 +141,7 @@ public sealed class WeekCopyPage(CopyWeek copy) : WeekDialogPage
 
 /// <summary>"Put into a week" from an entry: the week (this one or one of the next two), the day and the group; a dialog that is also a page.</summary>
 [Page("/entries/{id:guid}/week", "kita.write", MaxBody = 4096)]
-public sealed class EntryWeekPage(ShowEntry show, PlanItem plan, TimeProvider clock, Base.Service.Zones zones) : Page
+public sealed class EntryWeekPage(ShowEntry show, PlanItem plan, TimeProvider clock, Zones zones) : Page
 {
     private static readonly string[] Weeks = ["week.this", "week.next_one", "week.after_next"];
 
@@ -192,6 +193,6 @@ public sealed class WeekUndoPage(UndoWeek undo) : Page
     {
         var rev = int.TryParse(c.Route("rev"), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var r) ? r : 0;
         var result = await c.Run(undo, new UndoInput(c.RouteGuid("id") ?? Guid.Empty, rev));
-        return result.Ok ? PageResult.Redirect(Base.Service.RequestChecks.LocalOrNull(c.Query("next")) ?? "/week", "week.undone") : WeekWords.Failed(result.Error!);
+        return result.Ok ? PageResult.Redirect(RequestChecks.LocalOrNull(c.Query("next")) ?? "/week", "week.undone") : WeekWords.Failed(result.Error!);
     }
 }
