@@ -8,6 +8,8 @@ Kita is the own collection of an educator, on your own server: songs, finger gam
 - **Songs, finger games and picture books.** Type a song with its chords (or paste a ChordPro file) and read it in another key; write a finger game line by line with its movement; note the books you like.
 - **Themes and seasons.** Start at a theme, or filter by several themes, kinds and ages, as cards or as a table. The search also finds the words of songs and finger games.
 - **Plan the week.** For each day: the morning circle in its order, the offers, a free line such as a walk. Add from the collection by search or with "Put into the week" on an entry; give the week a theme, copy it, keep it as a template.
+- **The year at a glance.** September to August, each month with its themes and how many entries they hold, the current month first in view; the rituals for the whole year below. Make, rename, colour and delete your own themes; a deleted theme keeps its entries.
+- **Ideas from an AI, if you connect one.** Ask for an offer, a movement or creative idea, a song text or a finger game for a theme or your own words; look at a draft and only your save stores it. The AI gets the kind, the age, the theme, your words and up to ten titles, never notes or names.
 - **With an AI assistant, if you want.** It can find, add and change entries and plan the week; it never gets your notes, what it writes into the collection is marked as a draft, and its changes can be taken back.
 - **Favourites and a bin.** Mark what you use often; a deleted entry can be brought back.
 - **No data of children.** The app has no field for names or observations.

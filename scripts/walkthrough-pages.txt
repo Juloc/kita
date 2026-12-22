@@ -67,3 +67,9 @@
 /week/{{select to_char(date_trunc('week', now()), 'YYYY-MM-DD')}}/fill
 /week/{{select to_char(date_trunc('week', now()), 'YYYY-MM-DD')}}/copy
 /entries/{{select id from kt_entries order by id limit 1}}/week
+# the year and the themes: the list, the new dialog, one own and one built-in theme, the question before a delete (the ideas page, without an AI, is a place of the menu)
+/jahr/themen
+/jahr/themen/new
+/jahr/themen/00000000-0000-7000-8000-000000000111
+/jahr/themen/00000000-0000-7000-8000-000000000103
+/jahr/themen/00000000-0000-7000-8000-000000000111/delete

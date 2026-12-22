@@ -6,7 +6,9 @@ select ('00000000-0000-7000-8000-0000000001' || lpad(t.pos::text, 2, '0'))::uuid
 from (select id from users order by created_at limit 1) u, (values
   ('Frühling', 'spring', array[3,4,5], 4, false, 1, 'spring'), ('Sommer', 'summer', array[6,7,8], 2, false, 2, 'summer'), ('Herbst', 'autumn', array[9,10,11], 1, false, 3, 'autumn'), ('Winter', 'winter', array[12,1,2], 6, false, 4, 'winter'),
   ('Begrüßung', null, array[]::int[], 8, true, 5, 'greeting'), ('Abschied', null, array[]::int[], 9, true, 6, 'farewell'), ('Geburtstag', null, array[]::int[], 3, true, 7, 'birthday'),
-  ('Wickeln', null, array[]::int[], 5, true, 8, 'changing'), ('Schlafen', null, array[]::int[], 7, true, 9, 'sleeping'), ('Eingewöhnung', null, array[]::int[], 0, true, 10, 'settling')
+  ('Wickeln', null, array[]::int[], 5, true, 8, 'changing'), ('Schlafen', null, array[]::int[], 7, true, 9, 'sleeping'), ('Eingewöhnung', null, array[]::int[], 0, true, 10, 'settling'),
+  ('Ankommen', null, array[9], 0, false, 11, null), ('Waldtiere', null, array[10,11], 9, false, 12, null), ('Laternenfest', null, array[11], 5, false, 13, null), ('Fasching', null, array[2], 3, false, 14, null),
+  ('Zukunft mit einem längeren Themennamen', null, array[]::int[], 4, false, 15, null)
 ) as t(name, season, months, colour, ritual, pos, key);
 insert into kt_entries (id, user_id, kind, title, theme_id, age_from, age_to, duration_min, group_size, place, goal, notes, favourite, areas, created_at, changed_at)
 select ('00000000-0000-7000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid, u.id, 'offer',
