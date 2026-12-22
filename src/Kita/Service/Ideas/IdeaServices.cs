@@ -24,11 +24,13 @@ public sealed class ReadIdeaContext : Service<Guid?, IdeaContext>
         var themes = batch.Add($"select {ThemeSeed.Columns} from kt_themes where user_id = $1 order by position, name", ThemeSeed.Row, c.UserId);
         var titles = batch.Add("select title from kt_entries where user_id = $1 and theme_id = $2 and deleted_at is null order by changed_at desc, id desc limit $3",
             static r => r.GetString(0), c.UserId, c.In ?? Guid.Empty, IdeaRules.MaxTitles);
+        // the group of the person's setting, in the same trip, to preselect the age
+        var group = batch.Add("select value #>> '{}' from user_settings where user_id = $1 and key = $2", static r => r.GetString(0), c.UserId, KitaWords.GroupKey);
         await batch.RunAsync(c.Ct);
         var all = themes.Items.Count > 0 ? themes.Items : ThemeSeed.BuiltIn(c.UserId);
         ThemeRow? theme = null;
         if (c.In is { } id && (theme = all.FirstOrDefault(t => t.Id == id)) is null) return Error.NotFound();
-        return new IdeaContext(all, theme, titles.Items);
+        return new IdeaContext(all, theme, titles.Items, group.Items.Count == 1 ? group.Items[0] : "both");
     }
 }
 

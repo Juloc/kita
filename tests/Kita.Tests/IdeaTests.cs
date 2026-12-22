@@ -149,7 +149,7 @@ public class IdeaTests
     {
         await using var kit = await AppKit.StartAsync();
         await using var hub = await Hub.StartAsync(kit);
-        hub.Answer = "```json\n" + Three() + "\n```";
+        hub.Answer = "```json\n" + Three(Draft()) + "\n```";
         var owner = await Person(kit, "Owner");
 
         var page = await Ask(kit, owner.Token, "movement", "", "Igel");

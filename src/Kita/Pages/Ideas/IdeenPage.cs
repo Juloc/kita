@@ -14,7 +14,7 @@ namespace Kita.Ideas;
 /// Ideas: ask the AI for three drafts and look at them. Nothing is stored: a draft opens the new-entry form filled in, and only the person's save there keeps it. Leaving the page loses the drafts. Without an AI the page says how to connect one.
 /// </summary>
 [Page("/ideen", "kita.read", MaxBody = 4096)]
-public sealed class IdeenPage(ReadIdeaContext context, ReadAiState aiState, Settings.ReadGroup readGroup, AskIdeas ask, TextCatalog texts) : Page
+public sealed class IdeenPage(ReadIdeaContext context, ReadAiState aiState, AskIdeas ask, TextCatalog texts) : Page
 {
     private AiState _ai = new(false, false, 0, 0);
     private IReadOnlyList<ThemeRow> _themes = [];
@@ -29,8 +29,7 @@ public sealed class IdeenPage(ReadIdeaContext context, ReadAiState aiState, Sett
         var found = await c.Run(context, null);
         if (!found.Ok) { c.Fail(found.Error!); return; }
         _themes = found.Value.Themes;
-        var group = await c.Run(readGroup, default);
-        if (group.Ok && group.Value == "krippe") _band = "krippe";
+        if (found.Value.Group == "krippe") _band = "krippe";
     }
 
     private async ValueTask<bool> Start(PageContext c)
