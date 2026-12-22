@@ -66,7 +66,7 @@ public class IdeaTests
         var caller = (await scope.ServiceProvider.GetRequiredService<RequestScope>().ResolveCallerAsync(session, default))!;
         var request = kit.Get(url, session);
         request.Method = HttpMethod.Post;
-        request.Content = new FormUrlEncodedContent([new("_t", caller.FormToken), .. fields.Select(f => new KeyValuePair<string, string>(f.Name, f.Value))]);
+        request.Content = new FormUrlEncodedContent([new("_token", caller.FormToken), .. fields.Select(f => new KeyValuePair<string, string>(f.Name, f.Value))]);
         request.Headers.Add("Origin", "http://localhost");
         return await kit.Client.SendAsync(request);
     }
