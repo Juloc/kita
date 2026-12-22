@@ -43,7 +43,6 @@ public sealed class JahrPage(ReadThemesCounted read, TimeProvider clock, Zones z
             page.Add(new ActionBar(null, null, new LinkButton("/jahr/themen", "year.manage", ButtonKind.Outline) { IconName = Ic.Sliders },
                 new LinkButton("/jahr/themen/new", "theme.new", ButtonKind.Primary) { IconName = Ic.Plus }) { Pill = true });
     }
-    }
 
     private static bool HasMonths(ThemeRow t) => t.Months is { Length: > 0 };
 
