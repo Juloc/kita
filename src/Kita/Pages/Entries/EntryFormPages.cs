@@ -7,7 +7,7 @@ namespace Kita.Entries;
 /// <summary>The form of an entry, shared by the new page and the edit page: title, theme, ages and areas for every kind, then the fields of the kind, and the notes.</summary>
 internal static class EntryForm
 {
-    public static IComponent Build(string action, string cancelHref, FormState state, IReadOnlyList<ThemeRow> themes, EntryInput start, string saveKey)
+    public static IComponent Build(string action, string cancelHref, FormState state, IReadOnlyList<ThemeRow> themes, EntryInput start, string saveKey, bool aiDraft = false)
     {
         var kind = start.Kind;
         var choices = new List<Choice> { new("", "entry.no_theme") };
@@ -50,6 +50,7 @@ internal static class EntryForm
         }
         fields.Add(new El(Tag.Div, areas).Class("cluster"));
         fields.Add(new FormControl("notes", "entry.notes", state, ControlKind.Multiline, maxLength: EntryChecks.MaxNotes, start: start.Notes).Hint("entry.notes_hint"));
+        if (aiDraft) fields.Add(new HiddenField("ai_draft", "1"));
         var form = new Form(action, [.. fields]) { Id = "entry-form" };
         var bar = new ActionBar(null, null, new LinkButton(cancelHref, "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button(saveKey, ButtonKind.Primary) { FormId = "entry-form", IconName = Ic.Check }) { Pill = true };
         return new El(Tag.Div, form, bar);
@@ -58,15 +59,19 @@ internal static class EntryForm
     public static EntryInput Read(FormData f) => new(f.Get("kind"), f.Get("title"), f.Get("theme"), f.Get("age_from"), f.Get("age_to"),
         [.. KitaWords.Areas.Where(a => f.Get("area_" + a) == "1" || f.Get("area_" + a) == "on")], f.Get("notes"),
         f.Get("duration"), f.Get("group_size"), f.Get("place"), f.Get("goal"), f.Get("material"), f.Get("steps"),
-        f.Get("tonality"), f.Get("capo"), f.Get("chordpro"), f.Get("import"), f.Get("form"), f.Get("lines"), f.Get("author"));
+        f.Get("tonality"), f.Get("capo"), f.Get("chordpro"), f.Get("import"), f.Get("form"), f.Get("lines"), f.Get("author"), f.Get("ai_draft") == "1");
 }
 
-/// <summary>"New entry": a choice of the kind, then its form with the themes (the built-in ones until the first write) and the default ages of the person's group. A good post leads to the new entry.</summary>
+/// <summary>
+/// "New entry": a choice of the kind, then its form with the themes (the built-in ones until the first write) and the default ages of the person's group. A good post leads to the new entry.
+/// A post with <c>draft=view</c> (from the ideas page) only shows the form filled with a draft of the AI and stores nothing; the form's own save does.
+/// </summary>
 [Page("/entries/new", "kita.write", MaxBody = 512 * 1024)]
 public sealed class EntryNewPage(ReadThemes readThemes, Settings.ReadGroup readGroup, CreateEntry create) : Page
 {
     private IReadOnlyList<ThemeRow> _themes = [];
     private string _group = "both", _kind = "offer";
+    private EntryInput? _draft;
 
     public override async ValueTask Load(PageContext c)
     {
@@ -80,6 +85,13 @@ public sealed class EntryNewPage(ReadThemes readThemes, Settings.ReadGroup readG
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
+        if (form.Get("draft") == "view")
+        {
+            await Load(c);
+            if (c.Error is { } failed) return PageResult.From(failed);
+            _draft = EntryForm.Read(form) with { AiDraft = true };
+            return PageResult.Render();
+        }
         var result = await c.Run(create, EntryForm.Read(form));
         if (result.Ok) return PageResult.Redirect("/entries/" + result.Value.ToString("D"), "hint.saved");
         await Load(c);
@@ -89,10 +101,14 @@ public sealed class EntryNewPage(ReadThemes readThemes, Settings.ReadGroup readG
     public override void Define(PageBody page)
     {
         var (from, to) = KitaWords.DefaultAges(_group);
-        var start = new EntryInput(_kind, "", AgeFrom: from?.ToString(), AgeTo: to?.ToString());
-        page.Title("entry.new").Back("/").Layout("narrow stack");
-        page.Add(new Capsule("entry.kind", [.. KitaWords.Kinds.Select(k => new NavLink("/entries/new?kind=" + k, EntryWords.Kind(k), _kind == k, EntryWords.KindIcon(k)))]));
-        page.Add(new Card(null, EntryForm.Build("/entries/new?kind=" + _kind, "/", Form, _themes, start, "entry.add")));
+        // a save that was refused shows the form again and keeps the mark of the draft
+        var aiDraft = _draft is not null || Form.Value("ai_draft", "") == "1";
+        var start = _draft ?? new EntryInput(_kind, "", AgeFrom: from?.ToString(), AgeTo: to?.ToString());
+        var back = aiDraft ? "/ideen" : "/";
+        page.Title("entry.new").Back(back).Layout("narrow stack");
+        if (aiDraft) page.Add(Notice.Info("ideas.not_saved_yet"));
+        else page.Add(new Capsule("entry.kind", [.. KitaWords.Kinds.Select(k => new NavLink("/entries/new?kind=" + k, EntryWords.Kind(k), _kind == k, EntryWords.KindIcon(k)))]));
+        page.Add(new Card(null, EntryForm.Build("/entries/new?kind=" + _kind, back, Form, _themes, start, "entry.add", aiDraft)));
     }
 }
 
