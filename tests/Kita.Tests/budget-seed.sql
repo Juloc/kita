@@ -8,6 +8,6 @@ from (values ('Herbst', 'autumn', array[9,10,11], 1, false, 1, 'autumn'), ('Wint
 returning id, position
 )
 insert into kt_entries (id, user_id, kind, title, theme_id, age_from, age_to, duration_min, group_size, place, goal, notes, areas, created_at, changed_at)
-select gen_random_uuid(), $1, 'offer', 'Angebot ' || g || ' & mehr', (select id from th order by position offset g % 3 limit 1), 3 + g % 3, 6, 10 + g % 40, '4–6', 'Gruppenraum',
+select gen_random_uuid(), $1, (array['offer','song','fingergame','book'])[1 + g % 4], 'Angebot ' || g || ' & mehr', (select id from th order by position offset g % 3 limit 1), 3 + g % 3, 6, 10 + g % 40, '4–6', 'Gruppenraum',
        'Ziel ' || g, 'Notiz ' || g, array['sprache', 'natur'], now() - g * interval '1 minute', now() - g * interval '1 minute'
 from generate_series(1, 10000) g;

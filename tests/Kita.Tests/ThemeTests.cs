@@ -37,13 +37,13 @@ public class ThemeTests
         Assert.Equal(0, await ThemeRows(kit));
 
         var shown = (await As(kit, person.Token, p => p.GetRequiredService<ReadThemes>(), new None())).Value;
-        var offer = new OfferInput("Laub", shown[2].Id.ToString("D"), null, null, null, "", "", "", "", [], "", "");
-        var made = await As(kit, person.Token, p => p.GetRequiredService<CreateOffer>(), offer);
+        var offer = new EntryInput("offer", "Laub", shown[2].Id.ToString("D"));
+        var made = await As(kit, person.Token, p => p.GetRequiredService<CreateEntry>(), offer);
         Assert.True(made.Ok);
         Assert.Equal(10, await ThemeRows(kit));
         var stored = (await As(kit, person.Token, p => p.GetRequiredService<ReadThemes>(), new None())).Value;
         Assert.Equal(shown.Select(t => t.Id), stored.Select(t => t.Id));
-        var entry = (await As(kit, person.Token, p => p.GetRequiredService<ReadEntry>(), made.Value)).Value.Entry;
+        var entry = (await As(kit, person.Token, p => p.GetRequiredService<ShowEntry>(), made.Value)).Value.Entry;
         Assert.Equal("autumn", entry.ThemeKey);
     }
 
@@ -57,7 +57,7 @@ public class ThemeTests
         await using var kit = await AppKit.StartAsync(options: o => o with { Languages = ["de", "en", "id"] });
         var person = await kit.AddPersonAsync("Person", "member");
         var themes = (await As(kit, person.Token, p => p.GetRequiredService<ReadThemes>(), new None())).Value;
-        var made = await As(kit, person.Token, p => p.GetRequiredService<CreateOffer>(), new OfferInput("Laub", themes[2].Id.ToString("D"), null, null, null, "", "", "", "", [], "", ""));
+        var made = await As(kit, person.Token, p => p.GetRequiredService<CreateEntry>(), new EntryInput("offer", "Laub", themes[2].Id.ToString("D")));
         foreach (var url in new[] { "/", "/entries/new", $"/entries/{made.Value:D}" }) Assert.Contains(word, await Page(kit, url, person.Token, language));
     }
 
@@ -66,7 +66,7 @@ public class ThemeTests
     {
         await using var kit = await AppKit.StartAsync();
         var person = await kit.AddPersonAsync("Person", "member");
-        var made = await As(kit, person.Token, p => p.GetRequiredService<CreateOffer>(), new OfferInput("Laub", null, null, null, null, "", "", "", "", [], "Schalen", "Sortieren"));
+        var made = await As(kit, person.Token, p => p.GetRequiredService<CreateEntry>(), new EntryInput("offer", "Laub", Material: "Schalen", Steps: "Sortieren"));
         var response = await kit.Client.SendAsync(kit.Get($"/entries/{made.Value:D}/edit", person.Token));
         response.EnsureSuccessStatusCode();
         var counts = response.Headers.GetValues("X-Base-Counts").Single();
