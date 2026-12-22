@@ -38,10 +38,10 @@ internal static class WeekChange
 public sealed record PlanInput(int Day, string Group, DateOnly? Week = null, Guid? Entry = null, string? Text = null);
 
 /// <summary>Puts a line at the end of a day's group. Another person's entry, or one in the bin, is not found.</summary>
-[NoTool("becomes a tool with the tool lines")]
+[Tool(Main = true)]
 public sealed class PlanItem(TimeProvider clock, Zones zones) : Service<PlanInput, WeekDone>
 {
-    public override ServiceInfo Info => new(Op.Write, "kita.write");
+    public override ServiceInfo Info => new(Op.Write, "kita.write") { Undo = typeof(UndoWeekChange) };
 
     protected override async ValueTask<Result<WeekDone>> Run(Call<PlanInput> c)
     {
@@ -85,10 +85,10 @@ internal static class WeekLines
     }
 }
 
-[NoTool("becomes a tool with the tool lines")]
+[Tool(Main = true)]
 public sealed class MoveItem : Service<MoveInput, WeekDone>
 {
-    public override ServiceInfo Info => new(Op.Write, "kita.write");
+    public override ServiceInfo Info => new(Op.Write, "kita.write") { Undo = typeof(UndoWeekChange) };
 
     protected override async ValueTask<Result<WeekDone>> Run(Call<MoveInput> c)
     {
@@ -118,10 +118,10 @@ public sealed class MoveItem : Service<MoveInput, WeekDone>
 public sealed record RemoveInput(Guid Item);
 
 /// <summary>Takes a line off its week; the entry stays in the collection.</summary>
-[NoTool("becomes a tool with the tool lines")]
+[Tool(Main = true)]
 public sealed class RemoveItem : Service<RemoveInput, WeekDone>
 {
-    public override ServiceInfo Info => new(Op.Write, "kita.write");
+    public override ServiceInfo Info => new(Op.Write, "kita.write") { Undo = typeof(UndoWeekChange) };
 
     protected override async ValueTask<Result<WeekDone>> Run(Call<RemoveInput> c)
     {
@@ -138,10 +138,10 @@ public sealed class RemoveItem : Service<RemoveInput, WeekDone>
 /// <summary>The theme and title of a week: what is not given stays, an empty text takes it away.</summary>
 public sealed record ThemeInput(DateOnly? Week = null, string? Theme = null, string? Title = null);
 
-[NoTool("becomes a tool with the tool lines")]
+[Tool(Main = true)]
 public sealed class SetWeekTheme(TimeProvider clock, Zones zones) : Service<ThemeInput, WeekDone>
 {
-    public override ServiceInfo Info => new(Op.Write, "kita.write");
+    public override ServiceInfo Info => new(Op.Write, "kita.write") { Undo = typeof(UndoWeekChange) };
 
     protected override async ValueTask<Result<WeekDone>> Run(Call<ThemeInput> c)
     {
@@ -171,10 +171,10 @@ public sealed class SetWeekTheme(TimeProvider clock, Zones zones) : Service<Them
 public sealed record TemplateInput(string Name, DateOnly? Week = null);
 
 /// <summary>Keeps a week as a template with a name: its theme, title and lines. The week stays as it is.</summary>
-[NoTool("becomes a tool with the tool lines")]
+[Tool(Main = true)]
 public sealed class SaveTemplate(TimeProvider clock, Zones zones) : Service<TemplateInput, WeekDone>
 {
-    public override ServiceInfo Info => new(Op.Write, "kita.write");
+    public override ServiceInfo Info => new(Op.Write, "kita.write") { Undo = typeof(UndoWeekChange) };
 
     protected override async ValueTask<Result<WeekDone>> Run(Call<TemplateInput> c)
     {
@@ -211,10 +211,10 @@ internal static class WeekFill
 /// <summary>A template into a week. <paramref name="Add"/> is the yes for a week that already has lines: then the template's lines are added behind them.</summary>
 public sealed record FillInput(Guid Template, DateOnly? Week = null, bool Add = false);
 
-[NoTool("becomes a tool with the tool lines")]
+[Tool(Main = true)]
 public sealed class FillFromTemplate(TimeProvider clock, Zones zones) : Service<FillInput, WeekDone>
 {
-    public override ServiceInfo Info => new(Op.Write, "kita.write");
+    public override ServiceInfo Info => new(Op.Write, "kita.write") { Undo = typeof(UndoWeekChange) };
 
     protected override async ValueTask<Result<WeekDone>> Run(Call<FillInput> c)
     {
@@ -229,10 +229,10 @@ public sealed class FillFromTemplate(TimeProvider clock, Zones zones) : Service<
 /// <summary>Copies the lines of a week (this week when <paramref name="From"/> is not given) into another. A target with lines only with <paramref name="Add"/>.</summary>
 public sealed record CopyInput(DateOnly To, DateOnly? From = null, bool Add = false);
 
-[NoTool("becomes a tool with the tool lines")]
+[Tool(Main = true)]
 public sealed class CopyWeek(TimeProvider clock, Zones zones) : Service<CopyInput, WeekDone>
 {
-    public override ServiceInfo Info => new(Op.Write, "kita.write");
+    public override ServiceInfo Info => new(Op.Write, "kita.write") { Undo = typeof(UndoWeekChange) };
 
     protected override async ValueTask<Result<WeekDone>> Run(Call<CopyInput> c)
     {
@@ -258,5 +258,18 @@ public sealed class UndoWeek : Service<UndoInput, None>
     {
         await WeekStore.LockAsync(c.Tx, c.UserId, c.Ct);
         return await WeekStore.UndoAsync(c.Tx, c.In.Id, c.UserId, c.In.Rev, onlyAi: false, c.Ct) ? new None() : WeekErrors.Unchanged();
+    }
+}
+
+/// <summary>Takes back the last change an AI made to a week or template (a template it saved goes). A later change of the person is never overwritten.</summary>
+[Tool]
+public sealed class UndoWeekChange : Service<Guid, None>
+{
+    public override ServiceInfo Info => new(Op.Write, "kita.write");
+
+    protected override async ValueTask<Result<None>> Run(Call<Guid> c)
+    {
+        await WeekStore.LockAsync(c.Tx, c.UserId, c.Ct);
+        return await WeekStore.UndoAsync(c.Tx, c.In, c.UserId, null, onlyAi: true, c.Ct) ? new None() : WeekErrors.Unchanged();
     }
 }

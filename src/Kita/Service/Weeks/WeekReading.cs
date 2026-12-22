@@ -10,7 +10,7 @@ public sealed record WeekQuery(DateOnly? Week = null);
 /// One week of the person in one trip: theme, the five days and the names of the templates. A week nothing was stored for is an empty week, and reading never writes. An entry in the bin stays with a mark.
 /// Only titles and kinds of entries are read, never their notes.
 /// </summary>
-[NoTool("becomes a tool with the tool lines")]
+[Tool(Main = true)]
 public sealed class ReadWeek(TimeProvider clock, Zones zones) : Service<WeekQuery, WeekAnswer>
 {
     public override ServiceInfo Info => new(Op.Read, "kita.read");

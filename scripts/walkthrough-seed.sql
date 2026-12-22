@@ -78,3 +78,21 @@ from (select id from users order by created_at limit 1) as u, (values
   ('calendar', 'sync.failed', 'The calendar could not be read', 'The address answered with an error.', 'https://calendar.example/status', 'danger', interval '1 day', null),
   ('notes', 'note.shared', 'A note was shared with you', '', null, 'info', interval '2 days', now() - interval '1 day')
 ) as t(app, kind, title, body, link, level, ago, read_at);
+
+-- This week of the first person with a theme and lines on most days (one free text, one entry in the circle twice), and one template. Made-up data.
+insert into kt_weeks (id, user_id, monday, name, theme_id, title)
+select t.id::uuid, u.id, t.monday, t.name, '00000000-0000-7000-8000-000000000103'::uuid, t.title
+from (select id from users order by created_at limit 1) u, (values
+  ('00000000-0000-7000-8000-000000000201', date_trunc('week', now())::date, null::text, 'Igel und Herbst'),
+  ('00000000-0000-7000-8000-000000000202', null::date, 'Herbstwoche mit einem längeren Namen', '')
+) as t(id, monday, name, title);
+insert into kt_week_items (id, week_id, user_id, day, slot, position, entry_id, text)
+select gen_random_uuid(), w.id, w.user_id, t.day, t.slot, t.position, t.entry::uuid, coalesce(e.title, t.words)
+from kt_weeks w
+cross join (values
+  (1, 'circle', 1, '00000000-0000-7000-8000-000000000015', ''), (1, 'circle', 2, '00000000-0000-7000-8000-000000000017', ''), (1, 'offer', 1, '00000000-0000-7000-8000-000000000001', ''),
+  (2, 'circle', 1, '00000000-0000-7000-8000-000000000016', ''), (2, 'circle', 2, '00000000-0000-7000-8000-000000000018', ''), (2, 'circle', 3, '00000000-0000-7000-8000-000000000019', ''),
+  (2, 'offer', 1, '00000000-0000-7000-8000-000000000004', ''), (2, 'offer', 2, null, 'Spaziergang zum Laubhaufen'),
+  (3, 'circle', 1, '00000000-0000-7000-8000-000000000015', ''), (4, 'offer', 1, '00000000-0000-7000-8000-000000000002', ''), (5, 'offer', 1, null, 'Wochenrückblick')
+) as t(day, slot, position, entry, words)
+left join kt_entries e on e.id = t.entry::uuid;

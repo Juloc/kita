@@ -57,3 +57,13 @@
 /settings/access-tokens
 /settings/access-tokens/new
 /settings/access-tokens/00000000-0000-7000-8000-0000000000e1/revoke
+# the week: this week, another one, a day to plan (also with a search and filters), its dialogs, and "put into a week" from an entry
+/week
+/week?w=2026-01-05
+/week/{{select to_char(date_trunc('week', now()), 'YYYY-MM-DD')}}/1
+/week/{{select to_char(date_trunc('week', now()), 'YYYY-MM-DD')}}/2?kind=song&q=Berta
+/week/{{select to_char(date_trunc('week', now()), 'YYYY-MM-DD')}}/theme
+/week/{{select to_char(date_trunc('week', now()), 'YYYY-MM-DD')}}/template
+/week/{{select to_char(date_trunc('week', now()), 'YYYY-MM-DD')}}/fill
+/week/{{select to_char(date_trunc('week', now()), 'YYYY-MM-DD')}}/copy
+/entries/{{select id from kt_entries order by id limit 1}}/week
