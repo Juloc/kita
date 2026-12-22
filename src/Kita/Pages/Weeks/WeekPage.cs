@@ -45,25 +45,22 @@ public sealed class WeekPage(ReadWeek read) : Page
 
     public override void Define(PageBody page)
     {
-        page.Title("week.title");
+        page.Title("week.title").Layout("narrow stack");
         page.Add(new Head(_w));
         var theme = new ListRow(new Lead(Ic.Spark), new WeekWords.ThemeName(_w.Theme), _w.Title.Length > 0 ? new Text(_w.Title) : null)
         { Href = _canWrite ? "/week/" + WeekRules.Text(_w.Monday) + "/theme" : null };
         page.Add(new Card("week.theme", new RowList(theme)));
 
-        var days = new IComponent[_w.Days.Count];
-        for (var i = 0; i < days.Length; i++)
+        foreach (var d in _w.Days)
         {
-            var d = _w.Days[i];
             var href = WeekWords.DayHref(_w.Monday, d.Day);
             var rows = d.Circle.Concat(d.Offers)
                 .Select(x => (IComponent)new ListRow(new Lead(WeekWords.Icon(x)), new WeekWords.Title(x, link: false), new WeekWords.Sub(x, group: true)) { Href = x.Entry is { } e && !x.InBin ? "/entries/" + e.ToString("D") : null })
                 .ToList();
             if (_canWrite) rows.Add(new AddRow(href, "week.add"));
             else if (rows.Count == 0) rows.Add(new ListRow(null, new T("week.day_empty"), null));
-            days[i] = new Card(null, new BlockTitle(new DayTitle(d, href, d.Date == _w.Today)), new RowList(rows));
+            page.Add(new Card(null, new BlockTitle(new DayTitle(d, href, d.Date == _w.Today)), new RowList(rows)));
         }
-        page.Add(new El(Tag.Div, days).Class("columns"));
 
         if (!_canWrite) return;
         var week = "/week/" + WeekRules.Text(_w.Monday);
@@ -73,7 +70,7 @@ public sealed class WeekPage(ReadWeek read) : Page
             new LinkButton(WeekWords.DayHref(_w.Monday, day), "week.plan_day", ButtonKind.Primary) { IconName = Ic.Plus },
             new LinkButton(week + "/theme", "week.theme_edit", ButtonKind.Outline) { IconName = Ic.Spark, Dialog = true },
             new LinkButton(week + "/fill", "week.fill", ButtonKind.Outline) { IconName = Ic.Download, Dialog = true },
-            new LinkButton(week + "/template", "week.save_template", ButtonKind.Outline) { IconName = Ic.Bookmark, Dialog = true },
-            new LinkButton(week + "/copy", "week.copy", ButtonKind.Outline) { IconName = Ic.Copy, Dialog = true }) { Pill = true });
+            new LinkButton(week + "/template", "week.save_template", ButtonKind.Outline) { IconName = Ic.Bookmark, Dialog = true, InMenu = true },
+            new LinkButton(week + "/copy", "week.copy", ButtonKind.Outline) { IconName = Ic.Copy, Dialog = true, InMenu = true }) { Pill = true });
     }
 }

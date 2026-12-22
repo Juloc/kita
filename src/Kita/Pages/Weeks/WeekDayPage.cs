@@ -85,7 +85,9 @@ public sealed class WeekDayPage(ReadWeek read, ListEntries list, ReadThemes them
             }
             end.Add(new PostButton(_here, "week.remove") { IconName = Ic.X, IconOnly = true, Fields = [("do", "remove"), ("item", id)] });
         }
-        return new ListRow(new Lead(WeekWords.Icon(x)), new WeekWords.Title(x, link: true), new WeekWords.Sub(x, group: false), [.. end]);
+        // under the title, side by side: three buttons at the row's end would leave a phone no room for the words
+        return new ListRow(new Lead(WeekWords.Icon(x)), new WeekWords.Title(x, link: true), new WeekWords.Sub(x, group: false))
+        { Extra = end.Count > 0 ? [new El(Tag.Div, [.. end]).Class("cluster")] : null };
     }
 
     private IComponent Group(string titleKey, IReadOnlyList<WeekItem> lines, bool ordered) =>
@@ -128,7 +130,6 @@ public sealed class WeekDayPage(ReadWeek read, ListEntries list, ReadThemes them
     public override void Define(PageBody page)
     {
         page.Title("day.wd." + _day.Day).Back(WeekWords.WeekHref(_monday));
-        page.SubOf(_day.Date.ToString("d.M.yyyy", CultureInfo.InvariantCulture));
         page.Add(new Strip(_w, _day.Day));
         IComponent circle = Group("week.group.circle", _day.Circle, ordered: true), offers = Group("week.group.offer", _day.Offers, ordered: false);
         if (!_canWrite)

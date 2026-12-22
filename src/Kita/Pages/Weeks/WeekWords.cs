@@ -29,8 +29,14 @@ internal static class WeekWords
     {
         public void Write(ref Html h)
         {
-            if (group) { h.T(SlotKey(item.Group)); h.Text(" · "); }
-            h.T(item.Kind is { } kind ? EntryWords.Kind(kind) : "week.free");
+            // an offer among the offers says it once
+            var said = group && item.Group == WeekRules.Offer && item.Kind == "offer";
+            if (group) h.T(SlotKey(item.Group));
+            if (!said)
+            {
+                if (group) h.Text(" · ");
+                h.T(item.Kind is { } kind ? EntryWords.Kind(kind) : "week.free");
+            }
             if (item.InBin) { h.Text(" · "); h.T("week.in_bin"); }
         }
     }

@@ -64,7 +64,7 @@ internal sealed class EntryTiles(IReadOnlyList<EntryRow> entries) : IComponent
         public void Write(ref Html h)
         {
             h.Open(Tag.Span); h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, "entry.is_favourite");
-            new Icon("heart-filled").Write(ref h);
+            new Icon("heart") { Filled = true }.Write(ref h);
             h.Close(Tag.Span);
         }
     }
