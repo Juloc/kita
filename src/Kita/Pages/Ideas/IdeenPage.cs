@@ -90,7 +90,7 @@ public sealed class IdeenPage(ReadIdeaContext context, ReadAiState aiState, Sett
             new FormControl("words", "ideas.words", Form, maxLength: IdeaRules.MaxWords, start: _words).Hint("ideas.words_hint").Hints("off"),
             new FormSelect("kind", "ideas.kind", Form, [.. IdeaRules.Kinds.Select(k => new Choice(k, "ideas.kind." + k))], _kind),
             new FormSelect("band", "sammlung.age", Form, [.. KitaWords.Bands.Select(b => new Choice(b, "band." + b))], _band),
-            new El(Tag.Div, new Button("ideas.get", ButtonKind.Primary) { IconName = "spark" }).Class("form-actions")),
+            new El(Tag.Div, new Button("ideas.get", ButtonKind.Primary) { IconName = "spark" }).Class("cluster").Class("end")),
             new Muted(new T("ideas.sent"))));
         // the drafts are not stored; the page says so before and after they are there
         page.Add(Notice.Info(_drafts.Count > 0 ? "ideas.gone_when_left" : "ideas.not_stored"));
