@@ -14,9 +14,6 @@ public abstract class SoonPage(string titleKey, string icon) : Page
     }
 }
 
-[Page("/woche", "kita.read")]
-public sealed class WochePage() : SoonPage("nav.woche", Ic.Calendar);
-
 [Page("/jahr", "kita.read")]
 public sealed class JahrPage() : SoonPage("nav.jahr", Ic.Sun);
 

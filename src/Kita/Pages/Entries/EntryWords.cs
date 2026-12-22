@@ -45,28 +45,32 @@ internal sealed class ThemeTiles(IReadOnlyList<ThemeRow> themes, string? band) :
     }
 }
 
-/// <summary>Entries as plain tiles: title, kind, ages and theme, and the heart for a person who may write.</summary>
-internal sealed class EntryTiles(IReadOnlyList<EntryRow> entries, bool canWrite, string here) : IComponent
+/// <summary>Entries as tiles: the kind as icon and word, title, theme and age; a favourite has a heart. A tile leads to its entry.</summary>
+internal sealed class EntryTiles(IReadOnlyList<EntryRow> entries) : IComponent
 {
-    public string? TitleKey { get; init; }
-    public string? AllHref { get; init; }
-
-    public void Write(ref Html h)
+    private sealed class Sub(EntryRow e) : IComponent
     {
-        var cards = new MediaCard[entries.Count];
-        for (var i = 0; i < cards.Length; i++)
+        public void Write(ref Html h)
         {
-            var e = entries[i];
+            h.T(EntryWords.Kind(e.Kind));
+            if (e.ThemeName is not null) { h.Text(" · "); EntryWords.Theme(ref h, e); }
             var ages = EntryWords.Ages(e.AgeFrom, e.AgeTo);
-            var id = e.Id.ToString("D");
-            cards[i] = new MediaCard(e.Title, "/entries/" + id)
-            {
-                Shape = MediaShape.Notebook, KindIcon = EntryWords.KindIcon(e.Kind), Kind = h.Plain(EntryWords.Kind(e.Kind)),
-                Year = ages.Length > 0 ? ages + " " + h.Plain("unit.years") : null,
-                Genre = e.ThemeKey is { } key ? h.Plain("theme." + key) : e.ThemeName,
-                Heart = canWrite ? new MediaHeart("/entries/" + id + "/favourite", e.Favourite, ("next", here)) : null,
-            };
+            if (ages.Length > 0) { h.Text(" · " + ages + " "); h.T("unit.years"); }
         }
-        new MediaRow(cards) { Wrap = true, TitleKey = TitleKey, AllHref = AllHref, AllKey = "sammlung.all" }.Write(ref h);
     }
+
+    private sealed class Heart : IComponent
+    {
+        public void Write(ref Html h)
+        {
+            h.Open(Tag.Span); h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, "entry.is_favourite");
+            new Icon("heart") { Filled = true }.Write(ref h);
+            h.Close(Tag.Span);
+        }
+    }
+
+    public void Write(ref Html h) =>
+        new RowList(entries.Select(e => (IComponent)new ListRow(new Lead(EntryWords.KindIcon(e.Kind)), new Text(e.Title), new Sub(e), e.Favourite ? [new Heart()] : [])
+        { Href = "/entries/" + e.Id.ToString("D") }))
+        { Variant = ListVariant.Tiles }.Write(ref h);
 }

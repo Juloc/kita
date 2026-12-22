@@ -16,14 +16,13 @@ public sealed class SammlungPage(ReadCollection collection, ListEntries list, Re
     private IReadOnlyList<ThemeRow> _themes = [];
     private Guid[] _themeFilter = [];
     private string[] _kinds = [], _bands = [];
-    private string _query = "", _view = "cards", _sort = "changed", _here = "/";
+    private string _query = "", _view = "cards", _sort = "changed";
     private string? _group;
     private bool _desc = true, _listing, _canWrite;
 
     public override async ValueTask Load(PageContext c)
     {
         _canWrite = c.Allows("kita.write");
-        _here = c.Here;
         _query = (c.Query("q") ?? "").Trim();
         if (_query.Length > KitaWords.MaxSearch) _query = _query[..KitaWords.MaxSearch];
         _themeFilter = [.. c.QueryAll("theme").Select(x => Guid.TryParse(x, out var g) ? g : (Guid?)null).OfType<Guid>().Distinct().Take(100)];
@@ -100,7 +99,7 @@ public sealed class SammlungPage(ReadCollection collection, ListEntries list, Re
             page.Add(new EmptyState(Ic.Book, "sammlung.empty.title", _canWrite ? "sammlung.empty.text" : "sammlung.empty.read_only", _canWrite ? "/entries/new" : null, "entry.new"));
             return;
         }
-        page.Add(new EntryTiles(_start.Recent, _canWrite, _here) { TitleKey = "sammlung.recent", AllHref = "/?view=cards" });
+        page.Add(new Card("sammlung.recent", new EntryTiles(_start.Recent)) { Action = new LinkButton("/?view=cards", "sammlung.all", ButtonKind.Quiet) });
     }
 
     private void Listing(PageBody page)
@@ -116,7 +115,7 @@ public sealed class SammlungPage(ReadCollection collection, ListEntries list, Re
         var next = _list.Next is { } n ? Address(_view, n) : null;
         if (_view == "cards")
         {
-            page.Add(new EntryTiles(_list.Items, _canWrite, _here));
+            page.Add(new EntryTiles(_list.Items));
             page.Add(new Pager(next));
             return;
         }

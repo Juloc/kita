@@ -30,7 +30,7 @@ public static class KitaHost
         Places =
         [
             new("/", "nav.sammlung", "book", "kita.read"),
-            new("/woche", "nav.woche", "calendar", "kita.read"),
+            new("/week", "nav.woche", "calendar", "kita.read"),
             new("/jahr", "nav.jahr", "sun", "kita.read"),
             new("/ideen", "nav.ideen", "spark", "kita.read"),
             new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),

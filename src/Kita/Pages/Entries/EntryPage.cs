@@ -5,7 +5,7 @@ using Kita.Songs;
 
 namespace Kita.Entries;
 
-/// <summary>One entry: facts and the parts of its kind, notes and education areas, with the heart, edit and delete for a person who may write. A song can be read in another key (nothing is stored). Another person's entry is 404.</summary>
+/// <summary>One entry: the parts of its kind and notes, with the facts and education areas beside them on a wide screen; into a week, the heart, edit and delete stand in the page's actions for a person who may write. A song can be read in another key (nothing is stored). Another person's entry is 404.</summary>
 [Page("/entries/{id:guid}", "kita.read")]
 public sealed class EntryPage(ShowEntry read) : Page
 {
@@ -136,30 +136,36 @@ public sealed class EntryPage(ShowEntry read) : Page
     {
         var e = _d.Entry;
         var sheet = _d.Song is { } song ? EntryChecks.SheetOf(e.Title, song, _up) : null;
-        page.TitleOf(e.Title).Back("/").Layout("narrow stack");
-        page.Add(new Card(null, new Facts(_d, sheet)));
+        page.TitleOf(e.Title).Back("/");
+        var main = new List<IComponent>();
         if (sheet is not null)
         {
             if (sheet.Key is not null)
-                page.Add(new El(Tag.Div,
+                main.Add(new El(Tag.Div,
                     new LinkButton(KeyAddress(e.Id, _up - 1), "entry.key_down", ButtonKind.Outline) { IconName = Ic.Down },
                     new LinkButton(KeyAddress(e.Id, _up + 1), "entry.key_up", ButtonKind.Outline) { IconName = Ic.Up }).Class("cluster"));
             foreach (var section in sheet.Sections)
-                page.Add(new Card(section.Kind switch { SectionKind.Verse => "song.verse", SectionKind.Chorus => "song.chorus", _ => null }, new Words(section)));
+                main.Add(new Card(section.Kind switch { SectionKind.Verse => "song.verse", SectionKind.Chorus => "song.chorus", _ => null }, new Words(section)));
         }
-        if (e.Goal.Length > 0) page.Add(new Card("entry.goal", new El(Tag.P, new Text(e.Goal)).Class("pre")));
+        if (e.Goal.Length > 0) main.Add(new Card("entry.goal", new El(Tag.P, new Text(e.Goal)).Class("pre")));
         var material = _d.Parts.Where(p => p.Kind == "material").ToList();
         var steps = _d.Parts.Where(p => p.Kind == "step").ToList();
-        if (material.Count > 0) page.Add(new Card("entry.material", new Material(material, e.Id, _canWrite, _here)));
-        if (steps.Count > 0) page.Add(new Card("entry.steps", new Lines(steps, true)));
-        if (_d.Lines.Count > 0) page.Add(new Card("entry.lines", new Lines(_d.Lines.Select((l, i) => new OfferPart("line", i, l.Text, l.Movement)), true)));
-        if (e.Notes.Length > 0) page.Add(new Card("entry.notes", new El(Tag.P, new Text(e.Notes)).Class("pre")));
-        if (e.Areas.Length > 0) page.Add(new Card("entry.areas", new AreaChips(e.Areas)));
+        if (material.Count > 0) main.Add(new Card("entry.material", new Material(material, e.Id, _canWrite, _here)));
+        if (steps.Count > 0) main.Add(new Card("entry.steps", new Lines(steps, true)));
+        if (_d.Lines.Count > 0) main.Add(new Card("entry.lines", new Lines(_d.Lines.Select((l, i) => new OfferPart("line", i, l.Text, l.Movement)), true)));
+        if (e.Notes.Length > 0) main.Add(new Card("entry.notes", new El(Tag.P, new Text(e.Notes)).Class("pre")));
+        var side = new List<IComponent> { new Card(null, new Facts(_d, sheet)) };
+        if (e.Areas.Length > 0) side.Add(new Card("entry.areas", new AreaChips(e.Areas)));
+        if (main.Count == 0) foreach (var part in side) page.Add(part);
+        else page.Add(new MainSide([.. main], [.. side]));
         if (!_canWrite) return;
         var id = e.Id;
-        page.Add(new El(Tag.Div,
-            new PostButton($"/entries/{id}/favourite", e.Favourite ? "entry.unfavourite" : "entry.favourite") { Kind = ButtonKind.Outline, Mini = false, IconName = Ic.Star, Fields = [("liked", e.Favourite ? "false" : "true"), ("next", _here)] },
+        // the heart posts a form of its own, named by the button in the page's actions, so it works without script
+        page.Add(new Form($"/entries/{id}/favourite", new HiddenField("liked", e.Favourite ? "false" : "true"), new HiddenField("next", _here)) { Id = "favourite-form", Layout = "" });
+        page.Add(new ActionBar(null, null,
+            new LinkButton($"/entries/{id}/week", "week.put", ButtonKind.Primary) { IconName = Ic.Calendar, Dialog = true },
+            new Button(e.Favourite ? "entry.unfavourite" : "entry.favourite", ButtonKind.Outline) { FormId = "favourite-form", IconName = e.Favourite ? "heart-filled" : "heart" },
             new LinkButton($"/entries/{id}/edit", "common.edit", ButtonKind.Outline) { IconName = Ic.Edit },
-            new LinkButton($"/entries/{id}/delete", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }).Class("cluster").Class("actions-row"));
+            new LinkButton($"/entries/{id}/delete", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }) { Pill = true });
     }
 }

@@ -7,12 +7,13 @@ Kita is the own collection of an educator, on your own server: songs, finger gam
 - **Offers with everything in one place.** Goal, age, duration, group size, material to tick off and the steps.
 - **Songs, finger games and picture books.** Type a song with its chords (or paste a ChordPro file) and read it in another key; write a finger game line by line with its movement; note the books you like.
 - **Themes and seasons.** Start at a theme, or filter by several themes, kinds and ages, as cards or as a table. The search also finds the words of songs and finger games.
-- **With an AI assistant, if you want.** It can find, add and change entries; it never gets your notes, and what it writes is marked as a draft.
+- **Plan the week.** For each day: the morning circle in its order, the offers, a free line such as a walk. Add from the collection by search or with "Put into the week" on an entry; give the week a theme, copy it, keep it as a template.
+- **With an AI assistant, if you want.** It can find, add and change entries and plan the week; it never gets your notes, what it writes into the collection is marked as a draft, and its changes can be taken back.
 - **Favourites and a bin.** Mark what you use often; a deleted entry can be brought back.
 - **No data of children.** The app has no field for names or observations.
 - **Use it like an app.** Install it on the home screen of your phone; it follows your light or dark setting and speaks German and English.
 
-The week plan, the full-screen view for the morning circle, chords above the words of a song, recordings, pictures and printing come in later versions.
+The whole week side by side as a board, the full-screen view for the morning circle, chords above the words of a song, recordings, pictures and printing come in later versions.
 
 ## Install
 
