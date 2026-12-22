@@ -14,8 +14,5 @@ public abstract class SoonPage(string titleKey, string icon) : Page
     }
 }
 
-[Page("/jahr", "kita.read")]
-public sealed class JahrPage() : SoonPage("nav.jahr", Ic.Sun);
-
 [Page("/ideen", "kita.read")]
 public sealed class IdeenPage() : SoonPage("nav.ideen", "spark");

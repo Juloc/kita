@@ -17,9 +17,26 @@ public sealed class ReadThemes : Service<None, List<ThemeRow>>
     protected override async ValueTask<Result<List<ThemeRow>>> Run(Call<None> c) => await Themes.ReadAsync(c.Sql, c.UserId, c.Ct);
 }
 
+/// <summary>The themes of the person with the number of live entries of each, for the year and the list of themes. Without a write, like <see cref="ReadThemes"/>.</summary>
+[NoTool("the themes of the pages; list_themes is the tool")]
+public sealed class ReadThemesCounted : Service<None, List<ThemeRow>>
+{
+    public override ServiceInfo Info => new(Op.Read, "kita.read");
+
+    protected override async ValueTask<Result<List<ThemeRow>>> Run(Call<None> c)
+    {
+        var rows = await c.Sql.QueryAsync(Themes.Counted, Themes.CountedRow, c.Ct, c.UserId);
+        return rows.Count > 0 ? rows : ThemeSeed.BuiltIn(c.UserId);
+    }
+}
+
 internal static class Themes
 {
     public const int MaxThemes = 60, MaxName = 40;
+
+    public const string Counted = $"select {ThemeSeed.Columns}, (select count(*)::int from kt_entries e where e.user_id = t.user_id and e.theme_id = t.id and e.deleted_at is null) from kt_themes t where user_id = $1 order by position, name";
+
+    public static ThemeRow CountedRow(Npgsql.NpgsqlDataReader r) => ThemeSeed.Row(r) with { Count = r.GetInt32(7) };
 
     public static async ValueTask<List<ThemeRow>> ReadAsync(SqlScope sql, Guid person, CancellationToken ct)
     {
